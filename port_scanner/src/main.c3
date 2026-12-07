@@ -58,8 +58,36 @@ fn int poll_valid_sockets (void* args) {
 	{
 		if (poll_worker_args.polling_events[i].revents & net::PollEvent.WRITE)
 		{
-			io::printfn("FOUND WRITE socket at %s %s", poll_worker_args.host, poll_worker_args.offset + i);
+			CInt socket_error = 0;
+	        Socklen_t len = CInt::size;
+		
+	        int result = os::getsockopt(
+	            poll_worker_args.polling_events[i].socket,
+	            os::SOL_SOCKET,
+	            os::SO_ERROR,
+	            &socket_error,
+	            &len
+	        );
+		
+	        if (result != 0)
+	        {
+	            io::printn("Unable to retrieve socket error");
+	            continue;
+	        }
+		
+	        if (socket_error == 0)
+	        {
+	            io::printfn("FOUND OPEN socket at %s:%d",
+	                poll_worker_args.host,
+	                poll_worker_args.offset + i);
+	        }
+	        else
+	        {
+	            io::printfn("Connection failed with error: %d", socket_error);
+	        }
+			// io::printfn("FOUND OPEN socket at %s %s", poll_worker_args.host, poll_worker_args.offset + i);
 		}
+
 	}
 
 	return 1;
@@ -69,7 +97,6 @@ fn int poll_valid_sockets (void* args) {
 fn int main(String[] args)
 {
 
-	String host = "127.0.0.1";
 	bool finished = false;
 	int total_threads_polling = 0;
 	int counter = 1;
@@ -86,7 +113,7 @@ fn int main(String[] args)
 				break;
 			}
 
-			worker_args[i] = {.host = host, .port = counter + i, .location = &polling_events[i]};
+			worker_args[i] = {.host = args[1], .port = counter + i, .location = &polling_events[i]};
 
 			if (catch err = threads[i].create(&generate_poll , &worker_args[i]))
 			{
@@ -103,7 +130,7 @@ fn int main(String[] args)
 			}
 		}
 
-		polling_worker_args[total_threads_polling] = {.polling_events = polling_events, .size = total_threads_initialising, .offset = counter, .host = host};
+		polling_worker_args[total_threads_polling] = {.polling_events = polling_events, .size = total_threads_initialising, .offset = counter, .host = args[1]};
 
 		if (catch err = thread_polling[total_threads_polling].create(&poll_valid_sockets, &polling_worker_args[total_threads_polling]))
 		{
