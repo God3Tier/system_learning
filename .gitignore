@@ -1,0 +1,4 @@
+toy_os/
+**/.cache/**
+**/build/**
+**/**.txt**/**a\
