@@ -19,7 +19,8 @@ struct WorkerArgs @align(64)
 
 struct PollWorkerArgs @align(64)
 {
-	Poll* polling_events;
+	// Poll* polling_events;
+	Poll[VALID_OFFSET] polling_events;
 	int size;
 	int offset; 
 	String host;  
@@ -73,7 +74,8 @@ fn int main(String[] args)
 	int total_threads_polling = 0;
 	int counter = 1;
 	while (!finished) {
-		Poll* polling_events = tmalloc(VALID_OFFSET * Poll::size);
+		Poll[VALID_OFFSET] polling_events;
+		// Poll* polling_events = tmalloc(VALID_OFFSET * Poll::size);
 		Thread[VALID_OFFSET] threads;
 		WorkerArgs[VALID_OFFSET] worker_args;
 		int total_threads_initialising = 0;
