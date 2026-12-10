@@ -1,4 +1,6 @@
 toy_os/
 **/.cache/**
 **/build/**
+**/zig-out/**
 **/**.txt**/**a\
+**/.zig-cache/**
