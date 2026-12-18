@@ -14,6 +14,6 @@ const int ALIGN = 16;
 const uint NUM_OF_BLOCKS = 100; 
 
 interface Alloc {
-	fn void*? allocate_memory(uint size);
+	fn void*? allocate_memory(usz size);
 	fn void? return_memory(void* pointer);
 }

@@ -15,7 +15,8 @@
   "sources": [ "src/**" ],
   "c-sources": ["csrc/**"], 
   "c-include-dirs": ["csrc/include"], 
-  "cc": "clang",  
+  "cc": "clang",
+  "cflags": "-mmacosx-version-min=12.0",
   // Test sources compiled for all targets.
   "test-sources": [ "test/**" ],
   // C sources if the project also compiles C sources

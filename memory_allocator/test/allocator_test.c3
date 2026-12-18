@@ -1,4 +1,4 @@
-module heap_test;
+module test;
 import std::core::test;
 import allocator;
 
@@ -106,7 +106,7 @@ fn void test_allocate_many_exhausts_then_fails() @test
 
     int n = 0;
     while (true) {
-        void*? p = h.allocate_memory((int)h.group.max_size); // fill whole blocks
+        void*? p = h.allocate_memory(h.group.max_size); // fill whole blocks
         if (catch err = p) {
         	break;
         }

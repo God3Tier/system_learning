@@ -1,5 +1,6 @@
 module allocator;
 import std::os::posix;
+import std::io; 
 
 Heap*[3] heaps;
 
@@ -53,7 +54,7 @@ enum THeapGroup: int (uint max_size)
 	LARGE {uint::max},
 }
 
-fn THeapGroup get_heap_group(uint size) {
+fn THeapGroup get_heap_group(usz size) {
 	if (size <= THeapGroup.TINY.max_size)
 	{
 		return THeapGroup.TINY;
@@ -72,7 +73,7 @@ struct SBlock
 	SBlock* prev;
 	SBlock* next;
 	Heap* heap;
-	uint data_size;
+	usz data_size;
 	bool freed;
 }
 
@@ -125,14 +126,16 @@ fn void Heap.push_free(Heap* self, SBlock* block)
 	self.free_list = block;
 }
 
-fn Heap*? create(uint request_size)
+fn Heap*? create(usz request_size)
 {
 	THeapGroup group_size = get_heap_group(request_size);
 	long size = (group_size == THeapGroup.LARGE) ?
 		page_allign (Heap::size + SBlock::size + align_up((int)request_size)) :
 		heap_size_for(group_size);
 
+	// io::printn("ATTEMPTING MMAP"); 
 	Heap *h = mmap(null, (usz)size, PROT_READ | PROT_WRITE , MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	// io::printn("MMAP SUCCESSFUL"); 
 	if (h == null || ((iptr)h == MAP_FAILED))
 	{
 		return UNABLE_TO_ALLOCATE_HEAP~;
@@ -187,9 +190,14 @@ fn Heap*? create(uint request_size)
 	@require size > 0 : "Must allocate memory greater than 0"
 	@require size <= self.group.max_size : "MUST ALLOCATE SMALLER THAN BLOCK ALLOWANCE"
 *>
-fn void*? Heap.allocate_memory(Heap* self, uint size) @dynamic
+fn void*? Heap.allocate_memory(Heap* self, usz size) @dynamic
 {
-	SBlock*? b = self.pop_free()!;
+	SBlock*? b = self.pop_free();
+	if (catch err = b) 
+	{
+		return err~; 
+	}
+	b.data_size = size; 
 	return block_shift(b);
 }
 
@@ -234,16 +242,28 @@ fn void? Heap.return_memory(Heap* self, void* pointer) @dynamic
 	return DOUBLE_FREE~;
 }
 
-fn Heap*? find_heap_with_free(uint raw)
+fn Heap*? find_heap_with_free(usz raw)
 {
 	THeapGroup group = get_heap_group(raw); 
+	
 	Heap* searching = heaps[group];
 
 	while (searching != null)
 	{
 		if (searching.free_list != null)
 		{
-			return searching; 
+			if (THeapGroup.LARGE != group)
+			{
+				return searching; 
+			}
+			else if ((ulong)searching.total_size <= raw) 
+			{
+				return searching; 	
+			}
+			else 
+			{
+				continue; 
+			}
 		}
 		searching = searching.next;
 	}
