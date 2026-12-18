@@ -1,6 +1,5 @@
 module allocator;
 import std::os::posix;
-import std::io;
 
 Heap*[3] heaps;
 
@@ -235,8 +234,9 @@ fn void? Heap.return_memory(Heap* self, void* pointer) @dynamic
 	return DOUBLE_FREE~;
 }
 
-fn Heap*? find_heap_with_free(THeapGroup group)
+fn Heap*? find_heap_with_free(uint raw)
 {
+	THeapGroup group = get_heap_group(raw); 
 	Heap* searching = heaps[group];
 
 	while (searching != null)
