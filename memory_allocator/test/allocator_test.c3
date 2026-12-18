@@ -194,7 +194,7 @@ fn void test_double_free_is_rejected_or_noop() @test
 fn void test_find_heap_with_free_returns_created_heap() @test
 {
     Heap* h = must_create(64);
-    Heap*? found = allocator::find_heap_with_free(h.group);
+    Heap*? found = allocator::find_heap_with_free(h.group.max_size);
     
     if (catch err = found) 
     {
@@ -218,7 +218,7 @@ fn void test_find_heap_with_free_skips_full_heaps() @test
         }
     }
 
-    if (catch err = allocator::find_heap_with_free(h.group))
+    if (catch err = allocator::find_heap_with_free(h.group.max_size))
     {
     	assert(err == allocator::NO_FREE_HEAP);   
     } 

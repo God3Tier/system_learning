@@ -13,6 +13,9 @@
   "version": "0.1.0",
   // Sources compiled for all targets.
   "sources": [ "src/**" ],
+  "c-sources": ["csrc/**"], 
+  "c-include-dirs": ["csrc/include"], 
+  "cc": "clang",  
   // Test sources compiled for all targets.
   "test-sources": [ "test/**" ],
   // C sources if the project also compiles C sources
